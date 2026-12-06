@@ -2,7 +2,6 @@
 name: news-agent
 
 services:
-
   kafka:
     image: apache/kafka:3.9.1
     container_name: news-kafka
@@ -66,6 +65,27 @@ services:
 
     networks:
       - news-network
+  
+  mysql:
+    image: mysql:8.4.13
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3306:3306"
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?set MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER:?set MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - news-network
+    healthcheck:
+      test: ["CMD-SHELL", 'MYSQL_PWD="$${MYSQL_PASSWORD}" mysql --protocol=TCP -h 127.0.0.1 -u "$${MYSQL_USER}" "$${MYSQL_DATABASE}" -Nse "SELECT 1"']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
 
   taskmanager:
     image: news-flink:1.20.3
@@ -93,6 +113,7 @@ services:
 volumes:
   kafka-data:
   flink-checkpoints:
+  mysql-data:
 
 networks:
   news-network:
