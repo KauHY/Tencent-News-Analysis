@@ -1,13 +1,13 @@
 # 腾讯新闻互动分析
 
-本项目采集腾讯网新闻的标题、所属板块和公开互动计数，供后续分析板块热度与新闻传播效果。正文和摘要均不入队。当前进度为**第二周 Day 3**。新闻采集及模拟行为回放分别写入 Kafka 的 `news_raw` 和 `behavior_raw`，Flink 能消费两类原始消息、记录解析结果并生成 checkpoint。
+本项目采集腾讯网新闻的标题、所属板块和公开互动计数，供后续分析板块热度与新闻传播效果。正文和摘要均不入队。新闻采集及模拟行为回放分别写入 Kafka 的 `news_raw` 和 `behavior_raw`，Flink 能消费两类原始消息、记录解析结果并生成 checkpoint。
 
 ## 当前进度
 
 | 环节 | 当前状态 |
 | --- | --- |
 | Kafka 3.9.1 | 已核对 `news_raw`、`behavior_raw`、`news_clean`、`behavior_clean`、`news_error` 五个业务主题 |
-| 新闻与行为样本 | 爬虫能采集并留存新闻 JSONL，`producer/send.py` 能回放行为 JSONL。现有 Day 2 样本的新闻和行为通过同一个 `news_id` 关联 |
+| 新闻与行为样本 | 爬虫能采集并留存新闻 JSONL，`producer/send.py` 能回放行为 JSONL。现有样本的新闻和行为通过同一个 `news_id` 关联 |
 | Flink 1.20.3 | `News raw preview` 已运行，日志中已观察到两个 raw 主题的正常消息和可定位的坏 JSON。启用 30 秒 checkpoint 后已成功完成检查点 |
 | MySQL 与 DB-GPT | MySQL 8.4.13 已通过健康检查，业务库已有演示视图。正式清洗入库、指标聚合和业务问数待接入 |
 
@@ -139,7 +139,7 @@ docker compose logs --tail=100 taskmanager
 
 - 控制台上使用提交返回的新 Job ID 确认作业为 `RUNNING`。
 - TaskManager 的 `raw` 日志可看到新闻或行为的原主题、分区、偏移量和 key。坏消息会输出 `bad-json` 及原始位置，后续正常消息仍可消费。
-- 在作业的 **Checkpoints** 页面确认至少一条 `Completed`，记录检查点 ID 和路径。恢复和重复事件的验证安排在第二周 Day 5。
+- 在作业的 **Checkpoints** 页面确认至少一条 `Completed`，记录检查点 ID 和路径。
 
 ## 仓库入口
 
