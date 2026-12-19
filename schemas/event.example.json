@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "message_type": "event",
+  "ingested_at": "2026-12-05T02:31:00Z",
+  "payload": {
+    "event_id": "w2-evt-001",
+    "news_id": "w2-news-001",
+    "event_type": "favorite",
+    "event_time": "2026-12-05T02:30:15Z",
+    "data_origin": "synthetic"
+  }
+}

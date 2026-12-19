@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema_version", "message_type", "ingested_at", "payload"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "message_type": { "const": "error" },
+    "ingested_at": { "type": "string", "format": "date-time" },
+    "payload": {
+      "type": "object",
+      "required": [ "source_topic", "source_partition", "source_offset", "original_key", "error_code", "processed_at", "raw_message"],
+      "properties": {
+        "source_topic": { "type": "string", "minLength": 1 },
+        "source_partition": {"type": "integer", "minimum": 0 },
+        "source_offset": {"type": "integer", "minimum": 0 },
+        "original_key": { "type": ["string", "null"], "minLength": 1 },
+        "error_code": { "type": "string", "minLength": 1 },
+        "processed_at": { "type": "string", "format": "date-time" },
+        "raw_message": { "type": ["string", "null"], "minLength": 0 }
+      }
+    }
+
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema_version", "message_type", "ingested_at", "payload"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "message_type": { "const": "event" },
+    "ingested_at": { "type": "string", "format": "date-time" },
+    "payload": {
+      "type": "object",
+      "required": ["event_id", "news_id", "event_type", "event_time", "data_origin"],
+      "properties": {
+        "event_id": { "type": "string", "minLength": 1 },
+        "news_id": { "type": "string", "minLength": 1 },
+        "event_type": { "enum": ["like", "comment", "favorite", "share", "click"] },
+        "event_time": { "type": "string", "format": "date-time" },
+        "data_origin": { "const": "synthetic" }
+      }
+    }
+  }
+}
