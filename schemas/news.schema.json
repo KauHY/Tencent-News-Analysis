@@ -5,7 +5,7 @@
   "properties": {
     "schema_version": { "type": "integer", "const": 1 },
     "message_type": { "const": "news" },
-    "ingested_at": { "type": "string", "format": "date-time" },
+    "ingested_at": { "type": ["string", "null"], "format": "date-time" },
     "payload": {
       "type": "object",
       "required": [ "news_id", "category", "title"],
@@ -15,8 +15,22 @@
         "title": { "type": "string", "minLength": 1 },
         "like_count": {"type": ["integer", "null"], "minimum": 0},
         "favorite_count": {"type": ["integer", "null"], "minimum": 0},
-        "share_count": {"type": ["integer", "null"], "minimum": 0}
+        "share_count": {"type": ["integer", "null"], "minimum": 0},
+        "raw_category": { "type": "string", "minLength": 1 },
+        "data_origin": { "enum": ["public_snapshot", "synthetic", null] },
+        "observed_at": { "type": ["string", "null"], "format": "date-time" },
+        "source_url": { "type": ["string", "null"], "format": "uri" },
+        "legacy_format": { "const": true }
       }
     }
+  },
+  "if": {
+    "properties": { "payload": { "required": ["legacy_format"] } }
+  },
+  "then": {
+    "properties": { "ingested_at": { "type": "null" } }
+  },
+  "else": {
+    "properties": { "ingested_at": { "type": "string" } }
   }
 }

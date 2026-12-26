@@ -1,0 +1,1 @@
+{"schema_version": 1, "message_type": "news", "ingested_at": "2026-12-05T02:30:00.000Z", "payload": {"news_id": "week2-demo-news-001", "title": "  模拟新闻样本  ", "category": "AI", "like_count": 0, "favorite_count": null, "share_count": 3, "data_origin": "synthetic", "observed_at": "2026-12-05T02:30:00.000Z", "source_url": null}}

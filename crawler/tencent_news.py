@@ -6,6 +6,7 @@ import logging
 import re
 import time
 from contextlib import ExitStack
+from datetime import datetime, timezone
 from urllib.parse import urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
 
@@ -146,6 +147,9 @@ def article_record(client, news_id, primary):
         "like_count": public_count(counts.get("like")),
         "favorite_count": public_count(counts.get("collect")),
         "share_count": public_count(counts.get("share")),
+        "source_url": url,
+        "observed_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        "data_origin": "public_snapshot",
     }
 
 
@@ -193,12 +197,19 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     with ExitStack() as stack:
         client = PublicPages(stack.enter_context(requests.Session()))
-        producer = KafkaProducer(bootstrap_servers=args.kafka, acks="all", max_block_ms=15000)
+        producer = KafkaProducer(bootstrap_servers=args.kafka, acks="all", retries=3,
+                                 max_block_ms=15000, request_timeout_ms=10000)
         stack.callback(producer.close)
         stream = stack.enter_context(open(args.output, "a", encoding="utf-8")) if args.output else None
 
         def emit(record):
-            line = json.dumps(record, ensure_ascii=False)
+            message = {
+                "schema_version": 1,
+                "message_type": "news",
+                "ingested_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+                "payload": record,
+            }
+            line = json.dumps(message, ensure_ascii=False)
             metadata = producer.send("news_raw", key=record["news_id"].encode(),
                                      value=line.encode("utf-8")).get(timeout=15)
             logging.info("已写入 %s[%d] offset=%d news_id=%s", metadata.topic,

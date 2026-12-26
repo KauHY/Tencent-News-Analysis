@@ -13,10 +13,14 @@
         "source_topic": { "type": "string", "minLength": 1 },
         "source_partition": {"type": "integer", "minimum": 0 },
         "source_offset": {"type": "integer", "minimum": 0 },
-        "original_key": { "type": ["string", "null"], "minLength": 1 },
+        "original_key": { "type": ["string", "null"] },
         "error_code": { "type": "string", "minLength": 1 },
         "processed_at": { "type": "string", "format": "date-time" },
-        "raw_message": { "type": ["string", "null"], "minLength": 0 }
+        "error_detail": { "type": "string" },
+        "raw_message": {
+          "type": ["string", "null"],
+          "description": "字段类型摘要；无法解析时仅保存脱敏标记，空消息为 null"
+        }
       }
     }
 

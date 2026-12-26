@@ -1,5 +1,8 @@
 NewsRawPreview$RawRecordDeserializer.class
+NewsRawPreview$RoutedMessage.class
 NewsRawPreview$1.class
 NewsRawPreview$RawRecord.class
+NewsRawPreview$2.class
 NewsRawPreview.class
 NewsRawPreview$ParseJson.class
+NewsRawPreview$DeduplicateEvents.class

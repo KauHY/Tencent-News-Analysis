@@ -1,5 +1,7 @@
 # 腾讯新闻分析项目 · 第二周 Kafka 消息链路与 Flink 实时处理
 
+本页保留第二周的任务安排和验收口径。当前实现、实测数字和启动入口见[第二周验收记录](./第二周验收记录.md)与[README](../README.md#运行-flink-清洗作业)。
+
 [腾讯新闻爬虫](../crawler/tencent_news.py)将新闻及点赞、收藏、转发累计计数写入 Kafka 的 `news_raw`。[README](../README.md) 记录了按分区和偏移量回读的样例。第二周要让 Flink 接手这些消息，另接一条模拟行为流，做到**合法记录可回读、异常记录可定位、重复事件可识别、作业重启后可恢复**。
 
 ## 整体架构
@@ -22,7 +24,7 @@ flowchart TD
     C --> T["测试消费者 · 打印新闻"]
 ```
 
-### 现有进度与本周任务
+### 制定计划时的进度与本周任务
 
 | 环节 | 当前进度 | 本周要完成的工作 |
 |---|---|---|
@@ -32,7 +34,7 @@ flowchart TD
 | Flink | [镜像构建文件](../docker/flink/Dockerfile)已包含 Kafka SQL connector；`flink-job/` 暂无可提交作业 | 实现两路输入、清洗、去重、异常分流和状态恢复 |
 | 输出验证 | [测试消费者](../tests/test_consumer.py)只监听 `news_clean` | 补验行为和异常输出，逐批核对数量及 ID，交给第三周入库 |
 
-本次 `docker compose config --services` 能解析四个服务，但 Docker Desktop 的 Linux 引擎连接失败。下文的主题数量、作业状态和样本计数均需在本机复查或验收。
+制定计划时 `docker compose config --services` 已能解析四个服务，当时 Docker Desktop 的 Linux 引擎连接失败。后续本机复查结果见验收记录。
 
 ## 第二周任务安排
 
@@ -149,7 +151,7 @@ flowchart TD
 |---|---|---|
 | Docker 提示找不到 `dockerDesktopLinuxEngine` | Docker Desktop 的 Linux 引擎状态 | `docker version` 能显示 Server 后，再执行 Day 1 的命令 |
 | `news_raw` 有消息，`news_clean` 为空 | 是否已提交作业、输入主题和消费组位置、旧格式是否被拒绝 | 查 Flink 输入输出计数和 `news_error`，用同一个 `news_id` 追踪 |
-| 测试消费者没有打印历史记录 | `local-test-consumer` 已有提交偏移量 | 按分区和偏移量回读目标主题。原消费者只订阅新闻，行为需另查 |
+| 测试消费者输出过多 | 默认从最早的可用偏移量读取三类输出 | 传入单个主题并用 `--max-messages` 限制条数，或按分区和偏移量回读 |
 | 重启后重复输出 | 恢复路径、状态 TTL、重放时的事件 ID | 对照检查点、批次 ID 和重复计数，记录故障恢复期间的重复投递 |
 
 验收后提交消息 Schema、固定样本与生成规则、生产者、Flink 工程及启动说明。周报附上主题配置、作业截图、检查点路径、三类输出样例和预期与实测数量，注明未通过项。完成代码提交和复核后再创建 `week2` 标签。第三周从两条 clean 主题开始接入 MySQL。
