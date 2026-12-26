@@ -86,14 +86,13 @@ docker compose exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstra
   "news_id": "20261212A09F2H00",
   "title": "GPT-6.3 Astra首批实测强到“眩晕瘫坐”，奥特曼高呼：我们碾压了",
   "category": "AI",
-  "comment_count": null,
   "like_count": 2,
   "favorite_count": 0,
   "share_count": 6
 }
 ```
 
-四项计数依次表示采集时公开的评论、点赞、收藏和转发累计量。`null` 表示未取得该计数，`0` 表示页面明确给出了零值。重复运行可能再次采到同一新闻，分析时应避免把不同轮次的累计数直接相加。
+三项计数依次表示采集时公开的点赞、收藏和转发累计量。`null` 表示未取得该计数，`0` 表示页面明确给出了零值。重复运行可能再次采到同一新闻，分析时应避免把不同轮次的累计数直接相加。
 
 消息协议 v1 使用 `schema_version`、`message_type`、`ingested_at` 和 `payload` 四个外层字段。行为回放使用这个结构，现有爬虫新闻仍是上面的扁平 JSON。三类规则分别见[新闻 Schema](schemas/news.schema.json)、[行为 Schema](schemas/event.schema.json)和[异常 Schema](schemas/error.schema.json)。当前预览作业只检查消息能否解析为 JSON 对象。
 

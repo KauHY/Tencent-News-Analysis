@@ -1,0 +1,13 @@
+User-agent: *
+Disallow: /qqfile/
+Disallow: /sv1/
+Disallow: /answer/
+
+User-agent: *
+Allow: /rain/
+Allow: /ch/
+Allow: /omn/
+Allow: /ch2/
+Allow: /d/
+Allow: /mobile/
+Sitemap: https://news.qq.com/sitemap/index.xml

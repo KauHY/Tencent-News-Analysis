@@ -1,0 +1,62 @@
+{
+  "channels": {
+    "要闻": {
+      "count": 20,
+      "sample_ids": [
+        "20261226A082IB00",
+        "20261226A098ZH00",
+        "20261226A08AWC00"
+      ]
+    },
+    "科技": {
+      "count": 20,
+      "sample_ids": [
+        "20261226A0AM3400",
+        "20261226A07NMZ00",
+        "20261226A08AWC00"
+      ]
+    },
+    "财经": {
+      "count": 20,
+      "sample_ids": [
+        "20261226A096O100",
+        "20261226A0AJPS00",
+        "20261226A09FFX00"
+      ]
+    }
+  },
+  "articles": [
+    {
+      "news_id": "20261226A082IB00",
+      "title": "中央纪委国家监委直接指导县级主战场办案，打掉一批“小官大贪”",
+      "category": "要闻",
+      "like_count": 136,
+      "favorite_count": 90,
+      "share_count": 108
+    },
+    {
+      "news_id": "20261226A0AM3400",
+      "title": "赶工、停工，柔佛一座AI数据中心的60天",
+      "category": "科技",
+      "like_count": 1,
+      "favorite_count": 3,
+      "share_count": 2
+    },
+    {
+      "news_id": "20261226A096O100",
+      "title": "人民日报三谈警惕所谓“经济寒冬论”流感病毒",
+      "category": "财经",
+      "like_count": 39,
+      "favorite_count": 60,
+      "share_count": 103
+    },
+    {
+      "news_id": "20261212A09F2H00",
+      "title": "GPT-6.3 Astra首批实测强到“眩晕瘫坐”，奥特曼高呼：我们碾压了",
+      "category": "AI",
+      "like_count": 78,
+      "favorite_count": 155,
+      "share_count": 445
+    }
+  ]
+}

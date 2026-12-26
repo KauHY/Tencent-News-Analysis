@@ -1,0 +1,12 @@
+User-agent: *
+Disallow: /
+
+User-agent: *
+Allow: /web_feed/getRelatedModules
+Allow: /getWebVideo
+Allow: /getSubNewsMixedList
+Allow: /i/getUserHomepageInfo
+Allow: /web_backend/union_video
+Allow: /web_backend/getUserInteract
+Allow: /getSubItem
+Allow: /web_feed/getHotModuleList

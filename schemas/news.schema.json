@@ -13,7 +13,6 @@
         "news_id": { "type": "string", "minLength": 1 },
         "category": { "type": "string", "minLength": 1 },
         "title": { "type": "string", "minLength": 1 },
-        "comment_count": {"type": ["integer", "null"], "minimum": 0},
         "like_count": {"type": ["integer", "null"], "minimum": 0},
         "favorite_count": {"type": ["integer", "null"], "minimum": 0},
         "share_count": {"type": ["integer", "null"], "minimum": 0}

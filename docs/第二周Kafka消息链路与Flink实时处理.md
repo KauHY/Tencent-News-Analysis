@@ -1,6 +1,6 @@
 # 腾讯新闻分析项目 · 第二周 Kafka 消息链路与 Flink 实时处理
 
-截至仓库提交 `6d01a57`，[腾讯新闻爬虫](../crawler/tencent_news.py)已能将新闻及四项公开累计计数写入 Kafka 的 `news_raw`。[README](../README.md) 记录了按分区和偏移量回读的样例。第二周要让 Flink 接手这些消息，另接一条模拟行为流，做到**合法记录可回读、异常记录可定位、重复事件可识别、作业重启后可恢复**。
+[腾讯新闻爬虫](../crawler/tencent_news.py)将新闻及点赞、收藏、转发累计计数写入 Kafka 的 `news_raw`。[README](../README.md) 记录了按分区和偏移量回读的样例。第二周要让 Flink 接手这些消息，另接一条模拟行为流，做到**合法记录可回读、异常记录可定位、重复事件可识别、作业重启后可恢复**。
 
 ## 整体架构
 
@@ -26,7 +26,7 @@ flowchart TD
 
 | 环节 | 当前进度 | 本周要完成的工作 |
 |---|---|---|
-| 新闻采集 | 爬虫支持 15 个频道，按 `news_id` 单轮去重，可将 Kafka 已确认的消息追加到 JSONL | 保留中文频道和四项可空计数，补充采集时间、来源和版本信息 |
+| 新闻采集 | 爬虫支持 15 个频道，按 `news_id` 单轮去重，可将 Kafka 已确认的消息追加到 JSONL | 保留中文频道和三项可空计数，补充采集时间、来源和版本信息 |
 | Kafka | [第一周记录](./第一周环境与系统架构.md)显示已建两组 raw、clean 主题。[Compose](../compose.yaml) 关闭了自动建主题 | 复查四个主题，补建异常主题，明确消息格式和分区键 |
 | 模拟行为 | `simulator/` 暂无实现，仓库中尚无固定事件样本 | 生成可复现的事件集，补齐 JSONL 回放程序 |
 | Flink | [镜像构建文件](../docker/flink/Dockerfile)已包含 Kafka SQL connector；`flink-job/` 暂无可提交作业 | 实现两路输入、清洗、去重、异常分流和状态恢复 |
@@ -112,8 +112,8 @@ flowchart TD
 | 输入场景 | Flink 处理规则 | 验收时检查 |
 |---|---|---|
 | 新闻标题与频道 | 去除标题首尾空白，将原频道存入 `raw_category`，标准板块写入 `category` | `房产 → real_estate`、`NBA → sports`、`AI → technology`。无法归类时保留原值并归入 `other` |
-| 新闻累计计数 | 保留 `comment_count`、`like_count`、`favorite_count`、`share_count`，只接受非负整数或 `null` | 缺失值和明确的零值可区分。相同新闻的新快照允许更新，各轮累计值不能相加 |
-| 模拟行为 | 校验 ID、来源和带时区的 `event_time`，统一转为 UTC，单独保留 `ingested_at` | 合法类型为 `like`、`comment`、`favorite`、`share`、`click`。前四项计入综合互动量，点击单列 |
+| 新闻累计计数 | 保留 `like_count`、`favorite_count`、`share_count`，只接受非负整数或 `null` | 缺失值和明确的零值可区分。相同新闻的新快照允许更新，各轮累计值不能相加 |
+| 模拟行为 | 校验 ID、来源和带时区的 `event_time`，统一转为 UTC，单独保留 `ingested_at` | 合法类型为 `like`、`favorite`、`share`、`click`。点赞、收藏、转发计入综合互动量，点击单列 |
 | 事件重复 | 按 `event_id` 保存规范化后的业务内容，状态 TTL 初设 7 天。比较时排除本次投递的 `ingested_at` | 同 ID 同内容只计一次；同 ID 不同内容记冲突；同一毫秒的不同 ID 均保留 |
 | 消息异常 | 解析失败、未知版本、类型与主题不符、必填字段缺失、非法时间或枚举进入 `news_error` | 保留原 key、来源主题、分区、偏移量、错误码、处理时间和脱敏后的原消息 |
 

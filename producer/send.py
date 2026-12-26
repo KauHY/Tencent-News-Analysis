@@ -38,6 +38,8 @@ def main():
                             raise ValueError("payload.news_id 必须是非空字符串")
                         if not isinstance(event_id, str) or not event_id.strip():
                             raise ValueError("payload.event_id 必须是非空字符串")
+                        if payload.get("event_type") not in ("like", "favorite", "share", "click"):
+                            raise ValueError("payload.event_type 必须为 like、favorite、share 或 click")
 
                         metadata = producer.send(
                             "behavior_raw",

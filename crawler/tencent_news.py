@@ -135,8 +135,6 @@ def article_record(client, news_id, primary):
     schema = next(structured_data(page), {})
     if schema.get("@type") == "CollectionPage" or schema.get("mainEntity", {}).get("@type") == "ItemList":
         raise ValueError("专题索引页")
-    if schema.get("mainEntity", {}).get("@type") == "VideoObject":
-        schema = schema["mainEntity"]
     # interationCount 是腾讯详情页使用的字段拼写。
     counts = data.get("interationCount")
     if not isinstance(counts, dict):
@@ -145,7 +143,6 @@ def article_record(client, news_id, primary):
         "news_id": news_id,
         "title": data["title"],
         "category": primary,
-        "comment_count": public_count(counts.get("comment"), data.get("commentNum"), schema.get("commentCount")),
         "like_count": public_count(counts.get("like")),
         "favorite_count": public_count(counts.get("collect")),
         "share_count": public_count(counts.get("share")),
